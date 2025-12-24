@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Adity | By Shubham</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050507;
+            --accent-pink: #ff4d6d;
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background: var(--bg-dark);
+            color: white;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        #bgCanvas { position: fixed; top: 0; left: 0; z-index: -1; }
+
+        #progress-bar {
+            position: fixed; top: 0; left: 0; width: 0%; height: 4px;
+            background: var(--accent-pink);
+            z-index: 10001; box-shadow: 0 0 10px var(--accent-pink);
+        }
+
+        /* Lock Screen */
+        #lock-screen {
+            position: fixed; inset: 0; background: #000;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 20000; transition: 1.2s cubic-bezier(0.7, 0, 0.3, 1);
+        }
+        #lock-screen.unlocked { transform: translateY(-100%); }
+
+        .lock-box {
+            text-align: center; background: var(--glass); padding: 50px;
+            border-radius: 30px; backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+        }
+
+        input {
+            padding: 15px; border-radius: 25px; border: 1px solid var(--accent-pink);
+            text-align: center; width: 250px; font-size: 1rem;
+            margin: 20px 0; background: rgba(0,0,0,0.5); color: white; outline: none;
+        }
+
+        /* Main Content */
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; display: none; }
+        header { text-align: center; padding: 80px 20px; }
+        h1 { font-family: 'Dancing Script'; font-size: 4.5rem; color: var(--accent-pink); margin: 0; }
+
+        /* Timer */
+        .timer-box { display: flex; justify-content: center; gap: 15px; margin-top: 20px; }
+        .unit { background: var(--glass); padding: 15px; border-radius: 12px; border: 1px solid var(--glass-border); min-width: 65px; }
+        .timer-num { font-size: 1.8rem; font-weight: 600; color: var(--accent-pink); display: block; }
+
+        /* Gallery */
+        .gallery {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px; margin-top: 50px;
+        }
+
+        .card {
+            position: relative; border-radius: 20px; overflow: hidden;
+            aspect-ratio: 1/1; border: 1px solid var(--glass-border);
+            cursor: pointer; transition: 0.5s; background: #000;
+        }
+        .card:hover { transform: translateY(-10px); border-color: var(--accent-pink); }
+        .card img { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; transition: 0.5s; }
+        .card:hover img { opacity: 0.5; }
+
+        .card-caption {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            padding: 20px; box-sizing: border-box;
+            background: linear-gradient(transparent, rgba(0,0,0,0.9));
+            font-family: 'Dancing Script'; font-size: 1.3rem; color: #ff8fa3;
+            text-align: center;
+        }
+
+        /* Full Screen Viewer */
+        #viewer {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(15px); z-index: 30000;
+            display: none; align-items: center; justify-content: center;
+            flex-direction: column; cursor: zoom-out;
+        }
+        #viewer img { max-height: 75vh; max-width: 85vw; border-radius: 15px; border: 2px solid var(--accent-pink); }
+        #viewer-text { font-family: 'Dancing Script'; font-size: 2.2rem; margin-top: 20px; color: white; text-align: center; }
+
+        /* --- RESTORED LOVE LETTER --- */
+        .letter-area { margin: 100px auto; max-width: 600px; perspective: 1000px; text-align: center; }
+        
+        .envelope {
+            background: #ff4d6d; padding: 60px 40px; border-radius: 20px;
+            cursor: pointer; transition: 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d; box-shadow: 0 10px 30px rgba(255, 77, 109, 0.3);
+        }
+        .envelope:hover { transform: scale(1.05) rotateX(10deg); }
+        .envelope.open { transform: rotateY(180deg) scale(0); opacity: 0; pointer-events: none; }
+
+        .actual-letter {
+            display: none; background: #fff; color: #333;
+            padding: 50px; border-radius: 15px; font-family: 'Dancing Script';
+            font-size: 1.6rem; line-height: 1.5; text-align: left;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.8);
+            animation: slideUp 1s forwards;
+        }
+        @keyframes slideUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* Mouse Particles */
+        .mouse-heart {
+            position: fixed; pointer-events: none; color: var(--accent-pink);
+            z-index: 10002; animation: floatAndFade 1s forwards;
+        }
+        @keyframes floatAndFade { to { transform: translateY(-50px); opacity: 0; } }
+
+        footer { text-align: center; padding: 50px; opacity: 0.7; border-top: 1px solid var(--glass-border); margin-top: 50px;}
+    </style>
+</head>
+<body>
+
+    <div id="progress-bar"></div>
+    <canvas id="bgCanvas"></canvas>
+
+    <div id="lock-screen">
+        <div class="lock-box">
+            <h2 id="lock-text">The Key to My Heart</h2>
+            <p style="opacity: 0.7;">Enter the name of the most beautiful girl in the world</p>
+            <input type="password" id="pass" placeholder="Password: adity">
+            <br>
+            <button onclick="unlock()" style="background:var(--accent-pink); color:white; border:none; padding:12px 35px; border-radius:25px; cursor:pointer; font-weight:600;">Access Memories</button>
+        </div>
+    </div>
+
+    <div id="viewer" onclick="this.style.display='none'">
+        <img id="viewer-img" src="">
+        <div id="viewer-text"></div>
+    </div>
+
+    <div class="container" id="main">
+        <header>
+            <h1>For My Adity</h1>
+            <p>Our story began on March 12, 2025</p>
+            <div class="timer-box">
+                <div class="unit"><span id="d" class="timer-num">00</span>Days</div>
+                <div class="unit"><span id="h" class="timer-num">00</span>Hrs</div>
+                <div class="unit"><span id="m" class="timer-num">00</span>Min</div>
+                <div class="unit"><span id="s" class="timer-num">00</span>Sec</div>
+            </div>
+        </header>
+
+        <div class="gallery" id="grid"></div>
+
+        <div class="letter-area">
+            <div class="envelope" id="env" onclick="openLetter()">
+                <div style="font-size: 4rem;">💌</div>
+                <h3 style="margin-top: 15px;">A Message From Shubham</h3>
+                <p>(Click to Open)</p>
+            </div>
+            <div class="actual-letter" id="letter">
+                Dearest Adity,<br><br>
+                Every line of code in this project, every challenge I won at Techfest, and every dream I have for the future is inspired by you. <br><br>
+                These 26 photos are just the beginning of the thousands of memories I want to build with you. You are the most beautiful person I know, inside and out.<br><br>
+                Yours forever,<br>
+                <strong>Shubham Mahato</strong>
+            </div>
+        </div>
+
+        <footer>
+            <p>Coded with ❤️ by Shubham Mahato</p>
+            <p style="font-size: 0.8rem;">TECHFEST 2024 (2nd Position)</p>
+        </footer>
+    </div>
+
+    <script>
+        const quotes = [
+            "You are my today and all of my tomorrows.", "In your arms is where I belong.", "Shubham loves you more than words.", 
+            "You're my favorite place to go.", "Our story is my favorite, Adity.", "My soul is tangled with yours.",
+            "I still fall for you every day.", "Adity, you are my greatest achievement.", "Home is wherever I'm with you.", 
+            "Life is better with you, Adity.", "You had me at hello.", "You are my entire world.",
+            "Your laugh is my favorite soundtrack.", "Falling in love with you was easy.", "You are my sunshine.", 
+            "The best is yet to be.", "Everything I do, I do it for you.", "You make my heart skip a beat.",
+            "Magic is in your eyes.", "Two souls, one heart: S & A.", "Forever isn't long enough.", 
+            "To the moon and back.", "You are my greatest adventure.", "My heart beats for you.",
+            "I am yours, forever.", "Thank you for being you, Adity."
+        ];
+
+        // Starfield Background
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+        class Star {
+            constructor() { this.x = Math.random()*canvas.width; this.y = Math.random()*canvas.height; this.s = Math.random()*2; }
+            draw() { ctx.fillStyle = "rgba(255,255,255,0.5)"; ctx.beginPath(); ctx.arc(this.x, this.y, this.s, 0, Math.PI*2); ctx.fill(); }
+            update() { this.y -= 0.3; if(this.y < 0) this.y = canvas.height; }
+        }
+        for(let i=0; i<100; i++) stars.push(new Star());
+        function animate() { ctx.clearRect(0,0,canvas.width,canvas.height); stars.forEach(s=>{s.update(); s.draw();}); requestAnimationFrame(animate); }
+        animate();
+
+        // Mouse Heart Trail
+        document.addEventListener('mousemove', (e) => {
+            if (Math.random() > 0.9) {
+                const h = document.createElement('div');
+                h.className = 'mouse-heart'; h.innerHTML = '❤️';
+                h.style.left = e.clientX + 'px'; h.style.top = e.clientY + 'px';
+                document.body.appendChild(h);
+                setTimeout(() => h.remove(), 1000);
+            }
+        });
+
+        // Letter & Gallery Logic
+        function openLetter() {
+            document.getElementById('env').classList.add('open');
+            setTimeout(() => { document.getElementById('letter').style.display = 'block'; }, 600);
+        }
+
+        function unlock() {
+            if(document.getElementById('pass').value.toLowerCase() === 'adity') {
+                document.getElementById('lock-screen').classList.add('unlocked');
+                document.getElementById('main').style.display = 'block';
+                startTimer();
+                generateGallery();
+            }
+        }
+
+        function generateGallery() {
+            const grid = document.getElementById('grid');
+            for(let i=1; i<=26; i++) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `<img src="img${i}.png"><div class="card-caption">${quotes[i-1]}</div>`;
+                card.onclick = () => {
+                    document.getElementById('viewer-img').src = `img${i}.png`;
+                    document.getElementById('viewer-text').innerText = quotes[i-1];
+                    document.getElementById('viewer').style.display = 'flex';
+                };
+                grid.appendChild(card);
+            }
+        }
+
+        function startTimer() {
+            const start = new Date("March 12, 2025 00:00:00").getTime();
+            setInterval(() => {
+                const now = new Date().getTime();
+                const d = now - start;
+                document.getElementById('d').innerText = Math.floor(d/(1000*60*60*24));
+                document.getElementById('h').innerText = Math.floor((d%(1000*60*60*24))/(1000*60*60));
+                document.getElementById('m').innerText = Math.floor((d%(1000*60*60))/(1000*60));
+                document.getElementById('s').innerText = Math.floor((d%(1000*60))/1000);
+            }, 1000);
+        }
+
+        window.onscroll = () => {
+            let winScroll = document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById("progress-bar").style.width = (winScroll / height) * 100 + "%";
+        };
+    </script>
+</body>
+</html>
